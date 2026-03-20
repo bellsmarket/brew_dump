@@ -1,50 +1,38 @@
 #!/bin/bash
 ####################################################
 # Script name : brew_dump.sh
-# Discription : The BrewDumpfile will be backed up automatically.
-# How to : # brew_dump.sh
-#     \$1 : -
-#     \$2 : -
-#     Example: # ---.sh
-# Date : 2021-09-02 
+# Description : Automatically back up the Brewfile.
+# Date        : 2021-09-02
 # @copyright  2021 Bell's market <bellsmarketweb+github@gmail.com>
-# @see       https://github.com/bellsmarket
-
+# @see        https://github.com/bellsmarket
 ####################################################
 
+set -euo pipefail
+
+DOTFILES_DIR="$HOME/dotfiles/homebrew"
+
 function pushBrewFile() {
-  cd "$HOME/dotfiles/homebrew"
+  cd "$DOTFILES_DIR"
   git pull
   git add "$file"
-  git commit -m "update $file"
+  git commit -m "update $file ($(date '+%Y-%m-%d %H:%M:%S'))"
   git push
 }
 
 function downloadBrewDumpFile() {
-  if [ -f "$HOME/dotfiles/homebrew/$file" ];then
-    rm -v "$HOME/dotfiles/homebrew/$file"
-    echo "File Exists. So File is exchange."
-  fi
-  $(which brew) bundle dump --file "$HOME/dotfiles/homebrew/$file"
+  local dest="$DOTFILES_DIR/$file"
+  rm -f "$dest"
+  brew bundle dump --file "$dest"
 }
 
-# function main {{{
 function main() {
-  if [ $(/usr/bin/uname -m) = "x86_64" ]; then
-    # Pro
+  if [ "$(uname -m)" = "x86_64" ]; then
     file="Brewfile-pro"
-    downloadBrewDumpFile
-    pushBrewFile
   else
-    # Air
     file="Brewfile-air"
-    downloadBrewDumpFile
-    pushBrewFile
   fi
-  return 0
+  downloadBrewDumpFile
+  pushBrewFile
 }
-# }}}
 
-
-# pushBrewFile
 main "$@"
